@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>College Event 2026</title>
+<meta name="claude:search" content="A college cultural fest page with an event list, a student registration form and a table of registrations saved in this browser. Festive purple and yellow design.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8e6;--ink:#2a1450;--card:#fff;--hi:#ffc52e;--btn:#5b2aa8;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c0f36;--ink:#f6efff;--card:#2b1a4f;--btn:#ffc52e;--on:#2a1450;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1c0f36;--ink:#f6efff;--card:#2b1a4f;--btn:#ffc52e;--on:#2a1450;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo 2',Arial,sans-serif;line-height:1.5}
+main{max-width:640px;margin:auto;padding:24px 16px}
+header{background:var(--hi);color:#2a1450;padding:28px 20px;border-radius:24px 24px 90px 24px}
+h1{font-size:clamp(2.2rem,9vw,3.8rem);line-height:1;margin:0 0 8px;font-weight:800}
+h2{margin:32px 0 8px}
+ul{list-style:none;padding:0}
+li{border-bottom:2px dashed var(--hi);padding:8px 0}
+input,select,button{width:100%;font:inherit;padding:10px 14px;margin:5px 0;border-radius:10px;border:2px solid var(--btn);background:var(--card);color:var(--ink)}
+button{background:var(--btn);color:var(--on);font-weight:800;cursor:pointer}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--btn);padding:6px 10px;text-align:left;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>College Event 2026</h1>
+<div>Annual Cultural Fest. A day of fun, talent and celebration!</div>
+</header>
+
+<h2>Our events</h2>
+<ul>
+<li><b>Dance:</b> show your dancing talent.</li>
+<li><b>Singing:</b> share your musical talent.</li>
+<li><b>Drama:</b> show your acting skills.</li>
+<li><b>Photography:</b> capture beautiful moments.</li>
+</ul>
+
+<h2>Register</h2>
+<form id="f">
+<input name="name" placeholder="Student name" aria-label="Student name" required>
+<input name="regno" placeholder="Register number" aria-label="Register number" required>
+<input name="department" placeholder="Department" aria-label="Department" required>
+<input name="email" type="email" placeholder="Email ID" aria-label="Email ID" required>
+<input name="phone" type="tel" pattern="[0-9]{10}" title="10 digit number" placeholder="Phone number (10 digits)" aria-label="Phone number" required>
+<select name="event" aria-label="Event" required>
+<option value="">Select event</option>
+<option>Dance</option><option>Singing</option><option>Drama</option><option>Photography</option>
+</select>
+<button>Register</button>
+</form>
+<p id="msg" role="status"></p>
+
+<h2>Registrations on this device</h2>
+<div class="scroll"><table id="t"></table></div>
+</main>
+<script>
+const keys=['name','regno','department','email','phone','event'];
+const heads=['Name','Register no','Department','Email','Phone','Event'];
+let list=[];
+try{const s=JSON.parse(localStorage.getItem('regs'));if(Array.isArray(s))list=s}catch(e){}
+function draw(){
+  t.replaceChildren();
+  [heads,...list.map(r=>keys.map(k=>r[k]))].forEach((row,i)=>{
+    const tr=t.insertRow();
+    row.forEach(v=>{const c=document.createElement(i?'td':'th');c.textContent=v;tr.append(c)});
+  });
+}
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(f));
+  if(list.some(r=>r.regno===d.regno&&r.event===d.event)){msg.textContent='This register number is already registered for '+d.event+'.';return}
+  list.push(d);
+  let saved=true;
+  try{localStorage.setItem('regs',JSON.stringify(list))}catch(e){saved=false}
+  msg.textContent='Registered! Welcome, '+d.name+'.'+(saved?'':' (Could not save; it will be lost on reload.)');
+  f.reset();draw();
+});
+draw();
+</script>
+</body>
+</html>
